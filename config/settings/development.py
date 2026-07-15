@@ -22,9 +22,7 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # CSRF — domain/ip yang diizinkan kirim POST request
 # Override di .env kalau butuh origin tambahan
 CSRF_TRUSTED_ORIGINS = env(
-    "CSRF_TRUSTED_ORIGINS",
-    cast=Csv(),
-    default="http://localhost,http://127.0.0.1",
+    "CSRF_TRUSTED_ORIGINS", cast=Csv(), default="http://localhost,http://127.0.0.1"
 )
 
 # Django Debug Toolbar (opsional, install dulu: uv add --dev django-debug-toolbar)

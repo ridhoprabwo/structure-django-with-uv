@@ -35,8 +35,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Menambahkan hash pada nama file static mencegah cache browser
 STORAGES = {
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
-    },
+        "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+    }
 }
 
 MEDIA_ROOT = BASE_DIR / "media"
@@ -88,10 +88,7 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
-        "verbose": {
-            "format": "[{asctime}] {levelname} {name}: {message}",
-            "style": "{",
-        }
+        "verbose": {"format": "[{asctime}] {levelname} {name}: {message}", "style": "{"}
     },
     "handlers": {
         "file": {
