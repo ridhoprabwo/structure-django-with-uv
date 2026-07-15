@@ -752,12 +752,10 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # CSRF — domain/ip yang diizinkan kirim POST request
 # Override di .env kalau butuh origin tambahan
 CSRF_TRUSTED_ORIGINS = env(
-    "CSRF_TRUSTED_ORIGINS",
-    cast=Csv(),
-    default="http://localhost,http://127.0.0.1",
+    "CSRF_TRUSTED_ORIGINS", cast=Csv(), default="http://localhost,http://127.0.0.1"
 )
 
-# Django Debug Toolbar (opsional)
+# Django Debug Toolbar (opsional, install dulu: uv add --dev django-debug-toolbar)
 # INSTALLED_APPS += ["debug_toolbar"]
 # MIDDLEWARE += ["debug_toolbar.middleware.DebugToolbarMiddleware"]
 # INTERNAL_IPS = ["127.0.0.1"]
@@ -809,8 +807,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STORAGES = {
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
-    },
+        "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+    }
 }
 
 MEDIA_ROOT = BASE_DIR / "media"
@@ -828,7 +826,7 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
 # HSTS — aktifkan setelah HTTPS berjalan benar
-# SECURE_HSTS_SECONDS = 31536000
+# SECURE_HSTS_SECONDS = 31536000   # 1 tahun
 # SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 # SECURE_HSTS_PRELOAD = True
 
@@ -860,10 +858,7 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
-        "verbose": {
-            "format": "[{asctime}] {levelname} {name}: {message}",
-            "style": "{",
-        }
+        "verbose": {"format": "[{asctime}] {levelname} {name}: {message}", "style": "{"}
     },
     "handlers": {
         "file": {
