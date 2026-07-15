@@ -2,7 +2,7 @@
 
 Template/boilerplate project Django menggunakan UV sebagai package manager, mengikuti best practice industri.
 
-**Django 5.2 LTS** — Python 3.14+ — PostgreSQL — UV
+**Django** (latest) — Python 3.14+ — PostgreSQL — UV
 
 ---
 
@@ -20,7 +20,7 @@ Template/boilerplate project Django menggunakan UV sebagai package manager, meng
 
 ## Fitur
 
-- **Django 5.2 LTS** — versi long-term support terbaru
+- **Django** — versi terbaru
 - **UV** — package manager cepat, menggantikan pip
 - **Struktur modular** — `apps/` terpisah dari konfigurasi
 - **Settings per environment** — base, development, production, test
@@ -138,7 +138,7 @@ source .venv/bin/activate           # Linux/macOS
 ### 5. Install Dependencies
 
 ```bash
-uv add "django==5.2"                # LTS terbaru
+uv add django                           # Versi terbaru
 uv add python-decouple
 uv add --group dev psycopg2-binary  # Development
 uv add --group prod psycopg2        # Production
@@ -434,7 +434,8 @@ uv add --group prod <package> # Production saja
 
 ```bash
 uv sync --upgrade              # Update semua
-uv add "django==5.2.16"       # Pin ke versi tertentu
+uv add django                  # Versi terbaru
+uv add "django>=6.0.7"        # Pin minimal versi
 ```
 
 ### Hapus dependency
