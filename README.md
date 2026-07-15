@@ -1101,6 +1101,9 @@ uv add "django>=6.0.7"
 # Lihat semua package terinstall
 uv pip list
 
+# Menampilkan versi saat ini dan versi terbaru
+uv pip list --outdated
+
 # Hapus package
 uv remove <nama-package>
 uv remove --group dev <nama-package>
