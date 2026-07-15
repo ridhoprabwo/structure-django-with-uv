@@ -186,7 +186,7 @@ Berikut adalah struktur folder lengkap project ini beserta penjelasan fungsi mas
 │   └── asgi.py                            # ASGI entry point (WebSocket)
 │
 ├── docs/                                  # Dokumentasi project
-│   └── .gitkeep
+│
 │
 ├── infrastructure/                        # Integrasi layanan eksternal
 │   ├── email/                             # Email service
@@ -195,7 +195,7 @@ Berikut adalah struktur folder lengkap project ini beserta penjelasan fungsi mas
 │
 ├── scripts/                               # Script bantuan
 ├── static/                                # File statis (CSS, JS, images)
-│   └── .gitkeep
+│
 │
 ├── templates/                             # Template HTML
 │   └── errors/                            # Halaman error custom
@@ -621,26 +621,386 @@ EMAIL_USE_TLS=True
 
 ### 11. Salin File Konfigurasi
 
-Setelah struktur folder siap, salin konten file konfigurasi dari template ini ke project kamu.
+Setelah struktur folder siap, salin konten file konfigurasi berikut ke project kamu.
 
-**File yang perlu disalin:**
+#### `config/settings/base.py`
 
-| File | Deskripsi | Link |
-|---|---|---|
-| `config/settings/base.py` | Setting dasar (shared) | [Lihat File](#) |
-| `config/settings/development.py` | Setting development | [Lihat File](#) |
-| `config/settings/production.py` | Setting production | [Lihat File](#) |
-| `config/urls/__init__.py` | Entry point routing | [Lihat File](#) |
-| `config/urls/web.py` | Routing web | [Lihat File](#) |
-| `config/urls/api.py` | Routing API | [Lihat File](#) |
-| `manage.py` | CLI Django dengan dukungan .env | [Lihat File](#) |
-| `config/wsgi.py` | WSGI dengan decouple | [Lihat File](#) |
-| `config/asgi.py` | ASGI dengan decouple | [Lihat File](#) |
-| `apps/users/models.py` | Custom User Model | [Lihat File](#) |
-| `apps/users/admin.py` | UserAdmin | [Lihat File](#) |
-| `apps/core/views.py` | Error handlers | [Lihat File](#) |
+```python
+from pathlib import Path
+from decouple import Csv, config as env
 
-> Semua file di atas bisa dilihat langsung di repository ini.
+# BASE_DIR naik 2 level: config/settings/ → config/ → root project
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+SECRET_KEY = env("SECRET_KEY")
+
+DEBUG = False  # Default False; override di development.py
+
+ALLOWED_HOSTS = env("ALLOWED_HOSTS", cast=Csv())
+
+# Application definition
+DJANGO_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+]
+
+THIRD_PARTY_APPS = []
+
+LOCAL_APPS = ["apps.core", "apps.users"]
+
+INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS + THIRD_PARTY_APPS
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ]
+        },
+    }
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+
+# Password validation
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# Internationalization
+LANGUAGE_CODE = "id-id"
+TIME_ZONE = "Asia/Jakarta"
+USE_I18N = True
+USE_TZ = True
+
+# Static & Media Files
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+
+MEDIA_URL = "/media/"
+
+# Primary key field type
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Custom User Model
+AUTH_USER_MODEL = "users.User"
+```
+
+#### `config/settings/development.py`
+
+```python
+from .base import *
+
+DEBUG = True
+
+# Database
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("DB_NAME"),
+        "USER": env("DB_USER"),
+        "PASSWORD": env("DB_PASSWORD"),
+        "HOST": env("DB_HOST"),
+        "PORT": env("DB_PORT", cast=int),
+    }
+}
+
+MEDIA_ROOT = BASE_DIR / "media"
+
+# Email (tampilkan di terminal saat development)
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Django Debug Toolbar (opsional)
+# INSTALLED_APPS += ["debug_toolbar"]
+# MIDDLEWARE += ["debug_toolbar.middleware.DebugToolbarMiddleware"]
+# INTERNAL_IPS = ["127.0.0.1"]
+
+# Logging
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "INFO"},
+}
+```
+
+#### `config/settings/production.py`
+
+```python
+from .base import *
+
+DEBUG = False
+
+ALLOWED_HOSTS = env("ALLOWED_HOSTS", cast=Csv())
+
+# Database
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("DB_NAME"),
+        "USER": env("DB_USER"),
+        "PASSWORD": env("DB_PASSWORD"),
+        "HOST": env("DB_HOST"),
+        "PORT": env("DB_PORT", cast=int),
+        "CONN_MAX_AGE": 60,
+    }
+}
+
+MEDIA_ROOT = BASE_DIR / "media"
+
+# Security Headers
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+# Static Files (dilayani Nginx langsung)
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Email SMTP
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = env("EMAIL_HOST")
+EMAIL_PORT = env("EMAIL_PORT", cast=int, default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = env("EMAIL_USE_TLS", cast=bool, default=True)
+
+# Logging (simpan ke file)
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {"format": "[{asctime}] {levelname} {name}: {message}", "style": "{"}
+    },
+    "handlers": {
+        "file": {
+            "class": "logging.FileHandler",
+            "filename": BASE_DIR / "logs/django.log",
+            "formatter": "verbose",
+        }
+    },
+    "root": {"handlers": ["file"], "level": "WARNING"},
+}
+```
+
+#### `manage.py`
+
+```python
+#!/usr/bin/env python
+"""Django's command-line utility for administrative tasks."""
+
+import os
+import sys
+from decouple import config as env
+
+
+def main():
+    """Run administrative tasks."""
+    os.environ.setdefault(
+        "DJANGO_SETTINGS_MODULE",
+        env("SETTINGS_MODULE", default="config.settings.development"),
+    )
+    try:
+        from django.core.management import execute_from_command_line
+    except ImportError as exc:
+        raise ImportError(
+            "Couldn't import Django. Are you sure it's installed and "
+            "available on your PYTHONPATH environment variable? Did you "
+            "forget to activate a virtual environment?"
+        ) from exc
+    execute_from_command_line(sys.argv)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+#### `config/wsgi.py`
+
+```python
+"""WSGI config for config project."""
+
+import os
+from django.core.wsgi import get_wsgi_application
+from decouple import config as env
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", env("SETTINGS_MODULE"))
+
+application = get_wsgi_application()
+```
+
+#### `config/asgi.py`
+
+```python
+"""ASGI config for config project."""
+
+import os
+from django.core.asgi import get_asgi_application
+from decouple import config as env
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", env("SETTINGS_MODULE"))
+
+application = get_asgi_application()
+```
+
+#### `config/urls/__init__.py`
+
+```python
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    # path("", include("config.urls.web")),
+    # path("api/", include("config.urls.api")),
+]
+
+
+# Melayani file media saat development lokal.
+# Di production, tugas ini diambil alih oleh Nginx.
+# if settings.DEBUG:
+#     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+#     from apps.core.views import custom_403, custom_404, custom_500
+#     from debug_toolbar.toolbar import debug_toolbar_urls
+
+#     urlpatterns += [
+#         path("test-404/", custom_404, {"exception": Exception("Test 404")}),
+#         path("test-500/", custom_500),
+#         path("test-403/", custom_403, {"exception": Exception("Test 403")}),
+#     ] + debug_toolbar_urls()
+
+# Aktifkan error handler setelah selesai:
+# handler404 = "apps.core.views.custom_404"
+# handler500 = "apps.core.views.custom_500"
+# handler403 = "apps.core.views.custom_403"
+```
+
+#### `config/urls/web.py`
+
+```python
+from django.urls import path, include
+
+urlpatterns = [
+    # path("users/", include("apps.users.urls.web")),
+]
+```
+
+#### `config/urls/api.py`
+
+```python
+from django.urls import path, include
+
+urlpatterns = [
+    # path("users/", include("apps.users.urls.api")),
+]
+```
+
+#### `apps/users/models.py`
+
+```python
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+
+
+class User(AbstractUser):
+    """
+    Custom User Model.
+    Gunakan sebagai titik ekstensi untuk field tambahan.
+    misalnya: avatar, phone_number, dll.
+    """
+
+    class Meta:
+        db_table = "users"
+        verbose_name = "Pengguna"
+        verbose_name_plural = "Pengguna"
+        ordering = ["-date_joined"]
+
+    def __str__(self):
+        return self.email
+```
+
+#### `apps/users/admin.py`
+
+```python
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from .models import User
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    pass
+```
+
+#### `apps/core/views.py`
+
+```python
+from django.shortcuts import render
+from django.http import HttpRequest, HttpResponse
+
+
+def custom_404(request: HttpRequest, exception: Exception) -> HttpResponse:
+    """Halaman 404 kustom."""
+    return render(request, "errors/404.html", status=404)
+
+
+def custom_500(request: HttpRequest) -> HttpResponse:
+    """Halaman 500 kustom."""
+    return render(request, "errors/500.html", status=500)
+
+
+def custom_403(request: HttpRequest, exception: Exception) -> HttpResponse:
+    """Halaman 403 kustom."""
+    return render(request, "errors/403.html", status=403)
+```
+
+#### `config/settings/test.py`
+
+File ini bisa dikosongkan atau diisi untuk konfigurasi testing:
+
+```python
+from .base import *
+
+# Testing biasanya pakai SQLite agar cepat
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
+}
+```
 
 ### 12. Generate Secret Key & Migrasi
 
@@ -740,9 +1100,6 @@ uv add "django>=6.0.7"
 ```bash
 # Lihat semua package terinstall
 uv pip list
-
-# Lihat package yang bisa diupdate
-uv outdated
 
 # Hapus package
 uv remove <nama-package>
