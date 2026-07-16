@@ -188,10 +188,8 @@ Berikut adalah struktur folder lengkap project ini beserta penjelasan fungsi mas
 ├── docs/                                  # Dokumentasi project
 │
 │
-├── infrastructure/                        # Integrasi layanan eksternal
-│   ├── email/                             # Email service
-│   ├── storage/                           # File storage (S3, dll)
-│   └── payment/                           # Payment gateway
+├── infrastructure/                        # Integrasi layanan eksternal (email, storage, payment)
+│    └── __init__.py
 │
 ├── scripts/                               # Script bantuan
 ├── static/                                # File statis (CSS, JS, images)
