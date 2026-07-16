@@ -186,19 +186,24 @@ Berikut adalah struktur folder lengkap project ini beserta penjelasan fungsi mas
 │   └── asgi.py                            # ASGI entry point (WebSocket)
 │
 ├── docs/                                  # Dokumentasi project
-
+│
+│
 ├── infrastructure/                        # Integrasi layanan eksternal
-│   └── __init__.py
-
+│   ├── email/                             # Email service
+│   ├── storage/                           # File storage (S3, dll)
+│   └── payment/                           # Payment gateway
+│
 ├── scripts/                               # Script bantuan
 ├── static/                                # File statis (CSS, JS, images)
-
+│
+│
 ├── templates/                             # Template HTML
 │   └── errors/                            # Halaman error custom
 │       ├── 404.html                       # Halaman tidak ditemukan
 │       ├── 500.html                       # Internal server error
 │       └── 403.html                       # Forbidden / tidak punya akses
 │
+├── .env                                   # Environment variables (RAHASIA — jangan di-commit)
 ├── .env.example                           # Contoh .env (aman di-commit)
 ├── .gitignore                             # File yang diabaikan git
 ├── .python-version                        # Versi Python untuk project
