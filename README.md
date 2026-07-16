@@ -595,27 +595,36 @@ Isi `.env`:
 # ==========================================
 # CORE DJANGO SETTINGS
 # ==========================================
+# SETTINGS_MODULE disesuaikan untuk development, production atau test.
 SETTINGS_MODULE=config.settings.development
-SECRET_KEY=rkl^dslo$fu2$d4zx50i!j(ow2a2=^u4@e3cvsdslra^vkbw6x
+SECRET_KEY=ganti_dengan_secret_key_yang_panjang_dan_acak
+# ALLOWED_HOSTS disesuaikan environment:
+# Development: 127.0.0.1,localhost
+# Production: domain-asli.com,www.domain-asli.com
 ALLOWED_HOSTS=127.0.0.1,localhost
+
+# CSRF_TRUSTED_ORIGINS — domain/ip yang diizinkan kirim POST
+# Development: http://localhost,http://127.0.0.1
+# Production: https://domain-asli.com,https://www.domain-asli.com
+CSRF_TRUSTED_ORIGINS=http://localhost,http://127.0.0.1
 
 # ==========================================
 # DATABASE (PostgreSQL)
 # ==========================================
-DB_NAME=django_modern_structure_with_uv
-DB_USER=admin
-DB_PASSWORD=admin123
+DB_NAME=nama_database_anda
+DB_USER=user_database_anda
+DB_PASSWORD=password_database_anda
 DB_HOST=127.0.0.1
 DB_PORT=5432
 
 # ==========================================
 # EMAIL SMTP
 # ==========================================
-EMAIL_HOST=
-EMAIL_PORT=
-EMAIL_HOST_USER=
-EMAIL_HOST_PASSWORD=
-EMAIL_USE_TLS=
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=email_anda@gmail.com
+EMAIL_HOST_PASSWORD=app_password_email_anda
+EMAIL_USE_TLS=True
 
 # ==========================================
 # STORAGE (Optional - AWS S3)
@@ -645,8 +654,6 @@ from decouple import Csv, config as env
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 SECRET_KEY = env("SECRET_KEY")
-
-DEBUG = False  # Default False; override di development.py
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS", cast=Csv())
 
