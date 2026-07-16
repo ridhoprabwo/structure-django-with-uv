@@ -476,7 +476,78 @@ django-project/
 └── uv.lock
 ```
 
-### 6. Restruktur Folder
+### 6. Setup `.gitignore`
+
+Buat file `.gitignore` untuk melindungi data sensitif dan file tidak perlu agar tidak ter-commit.
+
+```text
+# ==========================================
+# PYTHON & ENVIRONMENT
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# UV & Virtual Environment
+.venv/
+env/
+venv/
+ENV/
+
+# Catatan: File 'uv.lock' JANGAN dimasukkan ke .gitignore.
+# File uv.lock WAJIB di-commit agar versi dependency konsisten.
+
+# ==========================================
+# DJANGO
+# ==========================================
+.env
+.env.production
+.env.local
+
+# Database lokal (SQLite)
+db.sqlite3
+db.sqlite3-journal
+
+# Media dan Static (Hasil collectstatic)
+/media/
+/staticfiles/
+
+# ==========================================
+# LOGS & CACHE
+# ==========================================
+/logs/
+*.log
+.celery/
+celerybeat-schedule
+celerybeat.pid
+
+# ==========================================
+# PYTEST & COVERAGE
+# ==========================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# RUFF / LINTER CACHES
+.ruff_cache/
+
+# ==========================================
+# IDE & OS FILES
+# ==========================================
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Data user (for development)
+.user-login.txt
+```
+
+### 7. Restruktur Folder
 
 Sekarang kita akan mengubah struktur default Django menjadi struktur modern.
 
@@ -524,7 +595,7 @@ Penjelasan folder:
 - `static/` — File statis (CSS, JavaScript, images)
 - `templates/errors/` — Template halaman error custom
 
-### 7. Buat App Users
+### 8. Buat App Users
 
 App `users` menangani autentikasi, registrasi, dan profil user.
 
@@ -541,7 +612,7 @@ touch apps/users/tests/__init__.py
 touch apps/users/selectors.py apps/users/serializers.py apps/users/services.py
 ```
 
-### 8. Buat App Core
+### 9. Buat App Core
 
 App `core` adalah app inti yang menyimpan base models, custom error handlers, site-wide configuration, dan utility yang membutuhkan model atau migration.
 
@@ -551,7 +622,7 @@ mkdir -p apps/core/templatetags
 touch apps/core/templatetags/__init__.py
 ```
 
-### 9. Update `apps.py`
+### 10. Update `apps.py`
 
 Ubah konfigurasi app agar nama module-nya sesuai dengan struktur folder.
 
@@ -581,7 +652,7 @@ class CoreConfig(AppConfig):
     name = "apps.core"
 ```
 
-### 10. Konfigurasi Environment Variables
+### 11. Konfigurasi Environment Variables
 
 ```bash
 touch .env .env.example
@@ -640,7 +711,7 @@ MIDTRANS_SERVER_KEY=
 MIDTRANS_CLIENT_KEY=
 ```
 
-### 11. Salin File Konfigurasi
+### 12. Salin File Konfigurasi
 
 Setelah struktur folder siap, salin konten file konfigurasi berikut ke project kamu.
 
@@ -1068,7 +1139,7 @@ DATABASES = {
 }
 ```
 
-### 12. Generate Secret Key & Migrasi
+### 13. Generate Secret Key & Migrasi
 
 ```bash
 # Generate secret key
@@ -1089,7 +1160,7 @@ Buat superuser untuk mengakses admin:
 uv run manage.py createsuperuser
 ```
 
-### 13. Verifikasi Project
+### 14. Verifikasi Project
 
 Jalankan Django system check untuk memastikan tidak ada konfigurasi yang salah:
 
