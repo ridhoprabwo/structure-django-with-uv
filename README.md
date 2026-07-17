@@ -1,8 +1,8 @@
-# Django Modern Structure with UV
+# Panduan Memulai Django Modern Structure with UV
 
-Template project Django modern menggunakan UV sebagai package manager, mengikuti best practice yang umum digunakan di dunia industri.
-
-**Tech Stack:** Django — Python 3.14+ — PostgreSQL — UV
+>Template project Django modern menggunakan UV sebagai package manager, mengikuti best practice yang umum digunakan di dunia industri.
+>
+>**Tech Stack:** Django — Python 3.14+ — PostgreSQL — UV
 
 ---
 
